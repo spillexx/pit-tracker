@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0f1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pit Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Brine Pit Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #1e3a5f;
+    --accent: #f59e0b;
+    --accent2: #06b6d4;
+    --danger: #ef4444;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font-head: 'Rajdhani', sans-serif;
+    --font-mono: 'Share Tech Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-head);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #0d1b2e 0%, #0a1628 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 14px 16px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .header-icon { font-size: 24px; filter: drop-shadow(0 0 6px var(--accent)); }
+  .header h1 {
+    font-size: 22px; font-weight: 700; letter-spacing: 2px;
+    color: var(--accent); text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(245,158,11,0.4);
+  }
+  .header-sub {
+    font-family: var(--font-mono); font-size: 10px; color: var(--accent2);
+    letter-spacing: 3px; text-transform: uppercase; margin-left: 34px;
+  }
+  main { padding: 14px; max-width: 600px; margin: 0 auto; }
+  .setup-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-top: 3px solid var(--accent2); border-radius: 10px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 3px;
+    color: var(--accent2); text-transform: uppercase; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  label {
+    font-size: 11px; font-family: var(--font-mono);
+    color: var(--muted); letter-spacing: 1px; text-transform: uppercase;
+  }
+  input[type="number"], input[type="text"] {
+    background: #0d1520; border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); font-family: var(--font-mono); font-size: 18px;
+    padding: 10px 12px; width: 100%; outline: none; transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(245,158,11,0.15);
+  }
+  .btn {
+    font-family: var(--font-head); font-size: 16px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; border: none;
+    border-radius: 8px; padding: 12px 20px; cursor: pointer;
+    transition: all 0.15s; width: 100%;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    color: #0a0f1a; box-shadow: 0 4px 15px rgba(245,158,11,0.3);
+  }
+  .btn-primary:active { transform: scale(0.97); box-shadow: none; }
+  .btn-danger {
+    background: linear-gradient(135deg, #b91c1c, #ef4444);
+    color: white; box-shadow: 0 4px 15px rgba(239,68,68,0.3);
+    margin-top: 8px; font-size: 13px; padding: 9px;
+  }
+  .btn-danger:active { transform: scale(0.97); }
+  .btn-sm { width: auto; padding: 8px 16px; font-size: 14px; letter-spacing: 1px; }
+
+  .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 10px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .stat-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .stat-box.total::before { background: var(--accent2); }
+  .stat-box.done::before { background: var(--success); }
+  .stat-box.deficit::before { background: var(--danger); }
+  .stat-label {
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 4px;
+  }
+  .stat-value { font-family: var(--font-mono); font-size: 28px; font-weight: 700; line-height: 1; }
+  .stat-box.total .stat-value { color: var(--accent2); }
+  .stat-box.done .stat-value { color: var(--success); }
+  .stat-box.deficit .stat-value { color: var(--danger); }
+
+  .progress-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; margin-bottom: 14px;
+  }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-pct { font-family: var(--font-mono); font-size: 22px; color: var(--accent); font-weight: 700; }
+  .progress-bar-bg {
+    background: #0d1520; border-radius: 4px; height: 12px;
+    overflow: hidden; border: 1px solid var(--border);
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, #06b6d4, #f59e0b);
+    transition: width 0.4s ease;
+  }
+
+  .drivers-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; margin-bottom: 14px;
+  }
+  .drivers-header {
+    background: #0d1520; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .driver-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-rows: auto 4px;
+    align-items: center;
+    gap: 10px 10px;
+    padding: 10px 14px 8px;
+    border-bottom: 1px solid rgba(30,58,95,0.5);
+  }
+  .driver-row:last-child { border-bottom: none; }
+  .driver-name { font-size: 16px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .driver-loads-display { font-family: var(--font-mono); font-size: 20px; color: var(--accent); text-align: right; min-width: 60px; }
+  .loads-label { font-size: 9px; color: var(--muted); display: block; letter-spacing: 1px; }
+  .counter-btns { display: flex; gap: 6px; align-items: center; }
+  .counter-btn {
+    width: 36px; height: 36px; border-radius: 8px; border: none;
+    font-size: 20px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .counter-btn.minus { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+  .counter-btn.plus { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+  .counter-btn.remove { background: rgba(100,116,139,0.1); color: var(--muted); border: 1px solid rgba(100,116,139,0.2); font-size: 14px; }
+  .counter-btn:active { transform: scale(0.88); }
+
+  .driver-mini-bar { grid-column: 1 / -1; height: 4px; background: #0d1520; border-radius: 2px; overflow: hidden; }
+  .driver-mini-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+
+  .add-driver-row {
+    display: flex; gap: 8px; padding: 10px 14px;
+    background: #0d1520; border-top: 1px solid var(--border);
+  }
+  .add-driver-row input { flex: 1; font-size: 14px; padding: 8px 10px; }
+
+  .empty-state {
+    text-align: center; padding: 30px 20px;
+    color: var(--muted); font-family: var(--font-mono);
+    font-size: 13px; letter-spacing: 1px;
+  }
+  .completed-banner {
+    background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(6,182,212,0.1));
+    border: 1px solid var(--success); border-radius: 10px;
+    padding: 16px; text-align: center; margin-bottom: 14px;
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%,100% { box-shadow: 0 0 10px rgba(16,185,129,0.2); }
+    50% { box-shadow: 0 0 24px rgba(16,185,129,0.5); }
+  }
+  .completed-banner h2 { font-size: 22px; color: var(--success); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+  .completed-banner p { font-family: var(--font-mono); font-size: 12px; color: var(--accent2); letter-spacing: 2px; }
+  .hidden { display: none !important; }
+
+  .assigned-info {
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    letter-spacing: 1px; margin-top: 8px; padding: 8px 10px;
+    background: rgba(6,182,212,0.06); border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 6px; line-height: 1.6;
+  }
+  .assigned-info span { color: var(--accent2); }
+
+  /* PWA install banner */
+  #installBanner {
+    display: none;
+    background: linear-gradient(135deg, #0d1b2e, #0a1628);
+    border: 1px solid var(--accent2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #installBanner.hidden { display: none !important; }
+  #installBanner p { font-family: var(--font-mono); font-size: 11px; color: var(--accent2); letter-spacing: 1px; }
+  #installBanner .btn-install {
+    background: var(--accent2); color: #0a0f1a;
+    font-family: var(--font-head); font-weight: 700; font-size: 13px;
+    letter-spacing: 1px; border: none; border-radius: 6px;
+    padding: 8px 14px; cursor: pointer; white-space: nowrap;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="header-icon">🛢️</span>
+    <h1>Brine Pit Tracker</h1>
+  </div>
+  <div class="header-sub">▸ Oilfield Load Management System</div>
+</div>
+
+<main>
+
+  <div id="installBanner" class="hidden">
+    <p>📲 Install as app on this device</p>
+    <button class="btn-install" id="installBtn">Install</button>
+  </div>
+
+  <div class="setup-card">
+    <div class="section-title">⚙ Job Setup</div>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Total Loads Required</label>
+        <input type="number" id="totalLoads" placeholder="130" min="1" inputmode="numeric">
+      </div>
+      <div class="input-group">
+        <label>Target Loads / Driver</label>
+        <input type="number" id="loadsPerDriver" placeholder="5" min="1" inputmode="numeric">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="applySetup()">▶ APPLY SETUP</button>
+    <div class="assigned-info" id="assignedInfo" style="display:none"></div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-box total">
+      <div class="stat-label">Required</div>
+      <div class="stat-value" id="statTotal">—</div>
+    </div>
+    <div class="stat-box done">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value" id="statDone">0</div>
+    </div>
+    <div class="stat-box deficit">
+      <div class="stat-label">Deficit</div>
+      <div class="stat-value" id="statDeficit">—</div>
+    </div>
+  </div>
+
+  <div class="progress-card">
+    <div class="progress-header">
+      <div class="section-title" style="margin-bottom:0">Overall Progress</div>
+      <div class="progress-pct" id="progressPct">—</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="completed-banner hidden" id="completedBanner">
+    <h2>✔ JOB COMPLETE</h2>
+    <p>All loads delivered to the pit</p>
+  </div>
+
+  <div class="drivers-card">
+    <div class="drivers-header">
+      <div class="section-title" style="margin-bottom:0">▸ Drivers</div>
+      <div id="driverCount" style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">0 drivers</div>
+    </div>
+    <div id="driverList">
+      <div class="empty-state">No drivers added yet.<br>Use the field below ↓</div>
+    </div>
+    <div class="add-driver-row">
+      <input type="text" id="newDriverName" placeholder="Driver name..." maxlength="20"
+        onkeydown="if(event.key==='Enter') addDriver()">
+      <button class="btn btn-primary btn-sm" onclick="addDriver()">+ ADD</button>
+    </div>
+  </div>
+
+  <button class="btn btn-danger" onclick="resetAll()">⟳ RESET ALL DATA</button>
+
+</main>
+
+<script>
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+    });
+  }
+
+  // PWA Install prompt
+  let deferredPrompt = null;
+  const installBanner = document.getElementById('installBanner');
+  const installBtn = document.getElementById('installBtn');
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBanner.classList.remove('hidden');
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBanner.classList.add('hidden');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installBanner.classList.add('hidden');
+    deferredPrompt = null;
+  });
+
+  // iOS install hint (Safari doesn't support beforeinstallprompt)
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true;
+  if (isIOS && !isStandalone) {
+    const banner = document.createElement('div');
+    banner.style.cssText = `
+      background:#0d1b2e; border:1px solid #06b6d4; border-radius:10px;
+      padding:12px 14px; margin-bottom:14px; font-family:'Share Tech Mono',monospace;
+      font-size:11px; color:#06b6d4; letter-spacing:1px; line-height:2;
+    `;
+    banner.innerHTML =
+      `📲 <b style="color:#f59e0b">INSTALL ON iPHONE:</b><br>
+      Tap <b style="color:#e2e8f0">Share</b> (□↑) at the bottom of Safari<br>
+      → then tap <b style="color:#e2e8f0">"Add to Home Screen"</b>`;
+    document.querySelector('main').prepend(banner);
+  }
+
+  // App logic
+  let state = { totalLoads: null, loadsPerDriver: null, drivers: [] };
+
+  try {
+    const saved = localStorage.getItem('brinePitState2');
+    if (saved) state = JSON.parse(saved);
+  } catch(e) {}
+
+  function save() {
+    localStorage.setItem('brinePitState2', JSON.stringify(state));
+  }
+
+  function applySetup() {
+    const t = parseInt(document.getElementById('totalLoads').value);
+    const l = parseInt(document.getElementById('loadsPerDriver').value);
+    if (!t || t < 1) { alert('Enter valid total loads required'); return; }
+    if (!l || l < 1) { alert('Enter valid target loads per driver'); return; }
+    state.totalLoads = t;
+    state.loadsPerDriver = l;
+    save();
+    render();
+  }
+
+  function addDriver() {
+    const inp = document.getElementById('newDriverName');
+    const name = inp.value.trim();
+    if (!name) { inp.focus(); return; }
+    state.drivers.push({ name, loads: 0 });
+    inp.value = '';
+    save();
+    render();
+    inp.focus();
+  }
+
+  function removeDriver(i) {
+    if (!confirm('Remove driver: ' + state.drivers[i].name + '?')) return;
+    state.drivers.splice(i, 1);
+    save();
+    render();
+  }
+
+  function changeLoad(i, delta) {
+    state.drivers[i].loads = Math.max(0, state.drivers[i].loads + delta);
+    save();
+    render();
+  }
+
+  function resetAll() {
+    if (!confirm('Reset ALL data? This cannot be undone.')) return;
+    state = { totalLoads: null, loadsPerDriver: null, drivers: [] };
+    document.getElementById('totalLoads').value = '';
+    document.getElementById('loadsPerDriver').value = '';
+    save();
+    render();
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function render() {
+    const { totalLoads: total, loadsPerDriver: target, drivers } = state;
+    const totalDone = drivers.reduce((s, d) => s + d.loads, 0);
+    const assigned = (target && drivers.length > 0) ? drivers.length * target : null;
+    const deficit = total ? Math.max(0, total - totalDone) : null;
+    const pct = total ? Math.min(100, Math.round((totalDone / total) * 100)) : null;
+    const isComplete = total && totalDone >= total;
+
+    if (total) document.getElementById('totalLoads').value = total;
+    if (target) document.getElementById('loadsPerDriver').value = target;
+
+    document.getElementById('statTotal').textContent = total ?? '—';
+    document.getElementById('statDone').textContent = totalDone;
+    document.getElementById('statDeficit').textContent = deficit !== null ? deficit : '—';
+    document.getElementById('progressPct').textContent = pct !== null ? pct + '%' : '—';
+    document.getElementById('progressFill').style.width = pct !== null ? pct + '%' : '0%';
+
+    const infoEl = document.getElementById('assignedInfo');
+    if (total && target && drivers.length > 0) {
+      const extraNeeded = Math.max(0, total - assigned);
+      infoEl.style.display = 'block';
+      infoEl.innerHTML =
+        `Drivers: <span>${drivers.length}</span> × ${target} loads = <span>${assigned}</span> assigned<br>` +
+        `Deficit (from assigned): <span>${Math.max(0, total - assigned)}</span> loads` +
+        (extraNeeded > 0 ? ` — need <span>${Math.ceil(extraNeeded/target)}</span> more driver(s)` : ' <span style="color:var(--success)">✔ fully covered</span>');
+    } else if (total && target) {
+      const driversNeeded = Math.ceil(total / target);
+      infoEl.style.display = 'block';
+      infoEl.innerHTML = `Need <span>${driversNeeded}</span> drivers at ${target} loads each to complete <span>${total}</span> loads`;
+    } else {
+      infoEl.style.display = 'none';
+    }
+
+    document.getElementById('completedBanner').classList.toggle('hidden', !isComplete);
+    document.getElementById('driverCount').textContent = `${drivers.length} driver${drivers.length !== 1 ? 's' : ''}`;
+
+    const list = document.getElementById('driverList');
+    if (drivers.length === 0) {
+      list.innerHTML = '<div class="empty-state">No drivers added yet.<br>Use the field below ↓</div>';
+    } else {
+      list.innerHTML = drivers.map((d, i) => {
+        const dPct = target ? Math.min(100, Math.round((d.loads / target) * 100)) : 0;
+        const barColor = (target && d.loads >= target) ? 'var(--success)' : 'var(--accent)';
+        return `
+        <div class="driver-row">
+          <div class="driver-name">${esc(d.name)}</div>
+          <div class="driver-loads-display">
+            ${d.loads}${target ? `<span style="color:var(--muted);font-size:14px"> /${target}</span>` : ''}
+            <span class="loads-label">LOADS</span>
+          </div>
+          <div class="counter-btns">
+            <button class="counter-btn minus" onclick="changeLoad(${i},-1)">−</button>
+            <button class="counter-btn plus" onclick="changeLoad(${i},1)">+</button>
+            <button class="counter-btn remove" onclick="removeDriver(${i})">✕</button>
+          </div>
+          <div class="driver-mini-bar">
+            <div class="driver-mini-fill" style="width:${dPct}%;background:${barColor}"></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
